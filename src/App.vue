@@ -2,46 +2,41 @@
   <RouterView />
 </template>
 
-<script lang="ts">
-import { defineComponent, nextTick, onBeforeMount, onMounted } from "vue";
-import { RouterView } from "vue-router";
+<script setup>
+import { nextTick, onBeforeMount, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import { useConfigStore } from "@/stores/config";
 import { useThemeStore } from "@/stores/theme";
 import { useBodyStore } from "@/stores/body";
 import { themeConfigValue } from "@/layouts/default-layout/config/helper";
 import { initializeComponents } from "@/core/plugins/keenthemes";
+import { useI18n } from "vue-i18n";
 
-export default defineComponent({
-  name: "app",
-  components: {
-    RouterView,
-  },
-  setup() {
-    const configStore = useConfigStore();
-    const themeStore = useThemeStore();
-    const bodyStore = useBodyStore();
+const configStore = useConfigStore();
+const themeStore = useThemeStore();
+const bodyStore = useBodyStore();
+const { t } = useI18n();
+const router = useRouter();
 
-    onBeforeMount(() => {
-      /**
-       * Overrides the layout config using saved data from localStorage
-       * remove this to use static config (@/layouts/default-layout/config/DefaultLayoutConfig.ts)
-       */
-      configStore.overrideLayoutConfig();
+onBeforeMount(() => {
+  configStore.overrideLayoutConfig();
+  themeStore.setThemeMode(themeConfigValue.value);
+});
 
-      /**
-       *  Sets a mode from configuration
-       */
-      themeStore.setThemeMode(themeConfigValue.value);
-    });
+onMounted(() => {
+  nextTick(() => {
+    initializeComponents();
+    bodyStore.removeBodyClassName("page-loading");
+  });
+});
 
-    onMounted(() => {
-      nextTick(() => {
-        initializeComponents();
-
-        bodyStore.removeBodyClassName("page-loading");
-      });
-    });
-  },
+// Set translated page title after each navigation
+router.afterEach((to) => {
+  if (to.meta.pageTitle) {
+    document.title = `${t(to.meta.pageTitle)} | ${import.meta.env.VITE_APP_NAME}`;
+  } else {
+    document.title = import.meta.env.VITE_APP_NAME;
+  }
 });
 </script>
 

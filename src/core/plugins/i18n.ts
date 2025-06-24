@@ -2,6 +2,11 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    offer_period: "Offer Period",
+    order: "Order",
+    select_products: "Select Products",
+    productsHome: "Home Products",
+    categoriesHome: "Home Categories",
     contacts: "Contacts",
     products: "Products",
     offers: "Offers",
@@ -110,7 +115,7 @@ const messages = {
     searchFollowers: "Search Followers",
     exportToExcel: "exportToExcel",
     reporter: "reporter",
-    searchReports: "search Reports",
+    searchReports: "Search Reports",
     markAsResolved: "mark As Resolved",
     rejectReport: "Reject Report",
     current_team: "Current Team",
@@ -749,6 +754,11 @@ const messages = {
   },
 
   ar: {
+    offer_period: "فترة العرض",
+    order: "طلب",
+    select_products: "اختر المنتجات",
+    productsHome: "منتجات الصفحة الرئيسية",
+    categoriesHome: "فئات الصفحة الرئيسية",
     contacts: "جهات الاتصال",
     products: "المنتجات",
     offers: "العروض",

@@ -101,11 +101,11 @@
         </div>
 
         <!-- Sizes (Dynamic Fields) -->
-        <div class="fv-row mb-10">
+        <div class="fv-row mb-10 border p-2 rounded-lg">
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("sizes")
           }}</label>
-          <el-form-item prop="sizes">
+          <el-form-item class="border p-2 rounded-lg" prop="sizes">
             <div
               v-for="(size, index) in formData.sizes"
               :key="index"
