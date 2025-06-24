@@ -57,6 +57,7 @@
     <!-- Table -->
     <div class="card-body pt-0">
       <Datatable
+        v-if="per_page"
         @on-sort="sort"
         @on-items-select="onItemSelect"
         :data="tableData"
@@ -68,6 +69,7 @@
         :loading="load"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :itemsPerPage="per_page"
       >
         <!-- Username Column -->
         <template v-slot:name="{ row: publisher }">{{
@@ -127,6 +129,9 @@
           </div>
         </template>
       </Datatable>
+      <div v-else class="w-full h-screen grid place-items-center">
+        <span class="loader"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -151,6 +156,7 @@ const initPublishers = ref([]);
 const { locale } = useI18n();
 const dataVal = ref();
 const initaialdataVal = ref();
+const per_page = ref();
 
 // Sorting state
 const sortField = ref("");
@@ -232,9 +238,10 @@ const fetching = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data.categories];
     initPublishers.value = [...tableData.value];
     dataVal.value = data.data.meta.total;
+    per_page.value = data.data.meta.per_page;
     initaialdataVal.value = dataVal.value;
 
     load.value = false;

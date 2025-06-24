@@ -131,10 +131,10 @@
                 {{ $t("remove") }}
               </el-button>
             </div>
-            <el-button type="primary" @click="addSize">
-              {{ $t("add_size") }}
-            </el-button>
           </el-form-item>
+          <el-button type="primary" class="block" @click="addSize">
+            {{ $t("add_size") }}
+          </el-button>
         </div>
 
         <!-- Main Image Uploader -->
