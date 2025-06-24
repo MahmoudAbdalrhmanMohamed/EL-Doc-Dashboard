@@ -1,7 +1,7 @@
 <template>
   <!--begin::Toolbar wrapper-->
   <div class="d-flex align-items-center flex-shrink-0">
-    <!-- <div
+    <div
       class="btn btn-icon btn-custom btn-icon-muted btn-active-light btn-active-color-primary w-35px h-35px"
       data-kt-menu-trigger="{default: 'click', lg: 'hover'}"
       data-kt-menu-attach="parent"
@@ -10,7 +10,7 @@
     >
       <KTIcon icon-name="notification-status" icon-class="fs-2" />
     </div>
-    <KTNotificationMenu /> -->
+    <KTNotificationMenu />
     <div class="d-flex align-items-center ms-3 ms-lg-4">
       <!--begin::Menu toggle-->
       <a

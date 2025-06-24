@@ -15,7 +15,7 @@
             $t(`order`)
           }}</label>
           <el-form-item :prop="`order`">
-            <el-input
+            <el-input-number
               type="number"
               class="bg-[var(--bs-gray-100)] border-[var(--bs-gray-100)] rounded-lg"
               v-model="formData.order"
@@ -35,7 +35,6 @@
               :placeholder="$t('select_products')"
               size="large"
               class="w-full"
-              multiple
               filterable
               remote
               :remote-method="fetchCategories"
@@ -104,7 +103,7 @@ const router = useRouter();
 // Form Data
 const formData = ref({
   order: null,
-  products_ids: [],
+  products_ids: null,
 });
 
 // Categories Data
@@ -144,7 +143,7 @@ const fetchCategories = async (search = "") => {
       },
     ).json();
 
-    categories.value = [...data.value.data.categories];
+    categories.value = [...data.value.data.products];
     categoriesTotalPages.value = data.value.data.meta.total_pages;
   } catch (error) {
     console.error("Error fetching products:", error);
@@ -169,7 +168,7 @@ const fetchMoreCategories = async () => {
         },
       ).json();
 
-      categories.value.push(...data.value.data.categories);
+      categories.value.push(...data.value.data.products);
     } catch (error) {
       console.error("Error fetching more products:", error);
     }
@@ -186,15 +185,13 @@ const onSubmit = () => {
     try {
       const payload = new FormData();
 
-      payload.append("order", formData.value.order);
+      payload.append("rank", formData.value.order);
 
       // Append categories
-      formData.value.products_ids.forEach((id) => {
-        payload.append("products_ids[]", id);
-      });
+      payload.append("model_id", formData.value.products_ids);
 
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/products`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/show/product`,
         {
           method: "POST",
           headers: {
@@ -214,7 +211,7 @@ const onSubmit = () => {
           confirmButtonText: "OK",
         });
         resetForm();
-        router.push({ name: "apps-products-all" });
+        router.push({ name: "apps-productsHome-all" });
       } else {
         const errorMessage = data.errors
           ? Object.values(data.errors).join("\n")
@@ -236,7 +233,7 @@ const resetForm = () => {
   formRef.value?.resetFields();
   formData.value = {
     order: null,
-    products_ids: [],
+    products_ids: null,
   };
 };
 

@@ -15,8 +15,7 @@
             $t(`order`)
           }}</label>
           <el-form-item :prop="`order`">
-            <el-input
-              type="number"
+            <el-input-number
               class="bg-[var(--bs-gray-100)] border-[var(--bs-gray-100)] rounded-lg"
               v-model="formData.order"
               autocomplete="off"
@@ -29,13 +28,12 @@
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("categories")
           }}</label>
-          <el-form-item prop="categories_ids">
+          <el-form-item prop="products_ids">
             <el-select
-              v-model="formData.categories_ids"
+              v-model="formData.products_ids"
               :placeholder="$t('select_categories')"
               size="large"
               class="w-full"
-              multiple
               filterable
               remote
               :remote-method="fetchCategories"
@@ -104,7 +102,7 @@ const router = useRouter();
 // Form Data
 const formData = ref({
   order: null,
-  products_ids: [],
+  products_ids: null,
 });
 
 // Categories Data
@@ -186,15 +184,13 @@ const onSubmit = () => {
     try {
       const payload = new FormData();
 
-      payload.append("order", formData.value.order);
+      payload.append("rank", formData.value.order);
 
       // Append categories
-      formData.value.categories_ids.forEach((id) => {
-        payload.append("categories_ids[]", id);
-      });
+      payload.append("model_id", formData.value.products_ids);
 
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/categories`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/show/category`,
         {
           method: "POST",
           headers: {
@@ -236,7 +232,7 @@ const resetForm = () => {
   formRef.value?.resetFields();
   formData.value = {
     order: null,
-    products_ids: [],
+    products_ids: null,
   };
 };
 

@@ -66,15 +66,13 @@
         checkbox-label="id"
         ref="pdfTable"
         :loading="load"
-        :totalPages="Number(dataVal)"
-        @page-change="fetching"
       >
         <!-- Username Column -->
         <template v-slot:name="{ row: publisher }">{{
           publisher.name
         }}</template>
         <template v-slot:order="{ row: publisher }">{{
-          publisher.order
+          publisher.rank
         }}</template>
 
         <template v-slot:image="{ row: publisher }">
@@ -104,7 +102,7 @@
             class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
             aria-labelledby="dropdownMenuButton"
           >
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <router-link
                 class="menu-link px-3 w-full"
                 :to="`/apps/productsHome/update/${publisher.id}`"
@@ -119,7 +117,7 @@
               >
                 {{ $t("view") }}
               </router-link>
-            </div>
+            </div> -->
             <div class="menu-item px-3">
               <a
                 @click="deletePublisher(publisher.id)"
@@ -141,7 +139,7 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
+import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import Stars from "@/components/StarsWithoutText.vue";
 import { useRouter } from "vue-router";
 
@@ -210,7 +208,7 @@ const fetching = async (page = 1) => {
     load.value = true;
 
     // Build the API URL with query parameters
-    let url = `${import.meta.env.VITE_APP_API_URL_NEW}/productsHome?page=${page}`;
+    let url = `${import.meta.env.VITE_APP_API_URL_NEW}/show/product?page=${page}`;
 
     // Add search parameter if search term exists
     if (search.value.length > 2) {
@@ -241,10 +239,10 @@ const fetching = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data];
     initPublishers.value = [...tableData.value];
-    dataVal.value = data.data.meta.total;
-    initaialdataVal.value = dataVal.value;
+    // dataVal.value = data.data.meta.total;
+    // initaialdataVal.value = dataVal.value;
 
     load.value = false;
   } catch (error) {
@@ -278,7 +276,7 @@ const deletePublisher = async (id) => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/productsHome/${id}`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/show/product/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -336,7 +334,7 @@ const deleteSelectedPublishers = async () => {
     try {
       // Delete all selected publishers in parallel
       const deletePromises = selectedIds.value.map((id) =>
-        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/productsHome/${id}`, {
+        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/show/product/${id}`, {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,

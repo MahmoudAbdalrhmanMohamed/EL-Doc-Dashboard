@@ -2,6 +2,17 @@ import { createI18n } from "vue-i18n";
 
 const messages = {
   en: {
+    number_of_new_contact: "Number of New Contacts",
+    contactsNotReadCount: "Unread Contacts",
+    contactsCount: "Total Contacts",
+    categoriesCount: "Total Categories",
+    productsCount: "Total Products",
+    websiteSettings: "Website Settings",
+    facebook: "Facebook",
+    instagram: "Instagram",
+    behance: "Behance",
+    whatsapp: "WhatsApp",
+    saveSettings: "Save Settings",
     imageUploadedSuccessfully: "Image uploaded successfully",
     success: "Success",
     uploading: "Uploading",
@@ -770,6 +781,17 @@ const messages = {
   },
 
   ar: {
+    number_of_new_contact: "عدد جهات الاتصال الجديدة",
+    contactsNotReadCount: "الرسائل غير المقروءة",
+    contactsCount: "إجمالي جهات الاتصال",
+    categoriesCount: "إجمالي الفئات",
+    productsCount: "إجمالي المنتجات",
+    websiteSettings: "إعدادات الموقع",
+    facebook: "فيسبوك",
+    instagram: "انستغرام",
+    behance: "بيهانس",
+    whatsapp: "واتساب",
+    saveSettings: "حفظ الإعدادات",
     imageUploadedSuccessfully: "تم رفع الصورة بنجاح",
     success: "نجاح",
     uploading: "جارٍ الرفع",

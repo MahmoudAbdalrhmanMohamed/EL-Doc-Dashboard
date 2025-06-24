@@ -27,7 +27,7 @@
           data-kt-customer-table-toolbar="base"
         >
           <router-link
-            :to="{ name: 'apps-productsHome-add' }"
+            :to="{ name: 'apps-categoriesHome-add' }"
             class="btn btn-primary"
           >
             <KTIcon icon-name="plus" icon-class="fs-2" />
@@ -66,15 +66,13 @@
         checkbox-label="id"
         ref="pdfTable"
         :loading="load"
-        :totalPages="Number(dataVal)"
-        @page-change="fetching"
       >
         <!-- Username Column -->
         <template v-slot:name="{ row: publisher }">{{
           publisher.name
         }}</template>
         <template v-slot:order="{ row: publisher }">{{
-          publisher.order
+          publisher.rank
         }}</template>
 
         <template v-slot:image="{ row: publisher }">
@@ -104,22 +102,22 @@
             class="dropdown-menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-125px py-4"
             aria-labelledby="dropdownMenuButton"
           >
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <router-link
                 class="menu-link px-3 w-full"
                 :to="`/apps/productsHome/update/${publisher.id}`"
               >
                 {{ $t("edit") }}
               </router-link>
-            </div>
-            <div class="menu-item px-3">
+            </div> -->
+            <!-- <div class="menu-item px-3">
               <router-link
                 class="menu-link px-3 w-full"
                 :to="`/apps/productsHome/${publisher.id}`"
               >
                 {{ $t("view") }}
               </router-link>
-            </div>
+            </div> -->
             <div class="menu-item px-3">
               <a
                 @click="deletePublisher(publisher.id)"
@@ -141,7 +139,7 @@ import { useI18n } from "vue-i18n";
 import { useFetch } from "@vueuse/core";
 import debounce from "lodash.debounce";
 import Swal from "sweetalert2";
-import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
+import Datatable from "@/components/kt-datatable/KTDataTable.vue";
 import Stars from "@/components/StarsWithoutText.vue";
 import { useRouter } from "vue-router";
 
@@ -210,7 +208,7 @@ const fetching = async (page = 1) => {
     load.value = true;
 
     // Build the API URL with query parameters
-    let url = `${import.meta.env.VITE_APP_API_URL_NEW}/productsHome?page=${page}`;
+    let url = `${import.meta.env.VITE_APP_API_URL_NEW}/show/category?page=${page}`;
 
     // Add search parameter if search term exists
     if (search.value.length > 2) {
@@ -241,10 +239,10 @@ const fetching = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data];
     initPublishers.value = [...tableData.value];
-    dataVal.value = data.data.meta.total;
-    initaialdataVal.value = dataVal.value;
+    // dataVal.value = data.data.meta.total;
+    // initaialdataVal.value = dataVal.value;
 
     load.value = false;
   } catch (error) {
@@ -264,7 +262,7 @@ const fetching = async (page = 1) => {
 const deletePublisher = async (id) => {
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: "You are about to delete this products.",
+    text: "You are about to delete this categories.",
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Yes, delete it!",
@@ -278,7 +276,7 @@ const deletePublisher = async (id) => {
   if (confirmResult.isConfirmed) {
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/productsHome/${id}`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/show/${id}`,
         {
           method: "DELETE",
           headers: {
@@ -289,7 +287,7 @@ const deletePublisher = async (id) => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to delete products");
+        throw new Error(errorData.message || "Failed to delete categories");
       }
 
       // Refresh the table after deletion
@@ -297,16 +295,16 @@ const deletePublisher = async (id) => {
 
       Swal.fire({
         title: "Deleted!",
-        text: "The products has been deleted successfully.",
+        text: "The categories has been deleted successfully.",
         icon: "success",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
       });
     } catch (error) {
-      console.error("Error deleting products:", error);
+      console.error("Error deleting categories:", error);
       Swal.fire({
         title: "Error!",
-        text: error.message || "Failed to delete the products",
+        text: error.message || "Failed to delete the categories",
         icon: "error",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-danger" },
@@ -321,7 +319,7 @@ const deleteSelectedPublishers = async () => {
 
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: `You are about to delete ${selectedIds.value.length} products.`,
+    text: `You are about to delete ${selectedIds.value.length} categories.`,
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Yes, delete them!",
@@ -336,7 +334,7 @@ const deleteSelectedPublishers = async () => {
     try {
       // Delete all selected publishers in parallel
       const deletePromises = selectedIds.value.map((id) =>
-        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/productsHome/${id}`, {
+        fetch(`${import.meta.env.VITE_APP_API_URL_NEW}/show/${id}`, {
           method: "DELETE",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -350,7 +348,9 @@ const deleteSelectedPublishers = async () => {
       const failedDeletions = responses.filter((response) => !response.ok);
       if (failedDeletions.length > 0) {
         const errorData = await failedDeletions[0].json();
-        throw new Error(errorData.message || "Failed to delete some products.");
+        throw new Error(
+          errorData.message || "Failed to delete some categories.",
+        );
       }
 
       // Refresh the table after deletion
@@ -361,16 +361,16 @@ const deleteSelectedPublishers = async () => {
 
       Swal.fire({
         title: "Deleted!",
-        text: "The selected products have been deleted successfully.",
+        text: "The selected categories have been deleted successfully.",
         icon: "success",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
       });
     } catch (error) {
-      console.error("Error deleting selected products:", error);
+      console.error("Error deleting selected categories:", error);
       Swal.fire({
         title: "Error!",
-        text: error.message || "Failed to delete some products",
+        text: error.message || "Failed to delete some categories",
         icon: "error",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-danger" },

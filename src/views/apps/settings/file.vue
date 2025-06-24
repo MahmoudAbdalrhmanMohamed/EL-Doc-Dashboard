@@ -14,42 +14,6 @@
         </h1>
       </div>
 
-      <!-- Phone 2 -->
-      <div class="fv-row mb-5">
-        <label class="form-label fs-6 fw-bold text-gray-900">
-          {{ $t("phone-eg") }}
-        </label>
-        <Field
-          name="phone2"
-          v-model="data.phone_eg"
-          class="form-control form-control-lg form-control-solid"
-          type="text"
-          autocomplete="off"
-        />
-        <div class="fv-plugins-message-container">
-          <div class="fv-help-block">
-            <ErrorMessage name="phone2" />
-          </div>
-        </div>
-      </div>
-      <div class="fv-row mb-5">
-        <label class="form-label fs-6 fw-bold text-gray-900">
-          {{ $t("address") }}
-        </label>
-        <Field
-          name="address"
-          v-model="data.address"
-          class="form-control form-control-lg form-control-solid"
-          type="text"
-          autocomplete="off"
-        />
-        <div class="fv-plugins-message-container">
-          <div class="fv-help-block">
-            <ErrorMessage name="address" />
-          </div>
-        </div>
-      </div>
-
       <!-- Facebook URL -->
       <div class="fv-row mb-5">
         <label class="form-label fs-6 fw-bold text-gray-900">
@@ -88,57 +52,21 @@
         </div>
       </div>
 
-      <!-- LinkedIn URL -->
+      <!-- behance URL -->
       <div class="fv-row mb-5">
         <label class="form-label fs-6 fw-bold text-gray-900">
-          {{ $t("linkedin") }}
+          {{ $t("behance") }}
         </label>
         <Field
-          name="linkedin"
-          v-model="data.linkedin"
+          name="behance"
+          v-model="data.behance"
           class="form-control form-control-lg form-control-solid"
           type="text"
           autocomplete="off"
         />
         <div class="fv-plugins-message-container">
           <div class="fv-help-block">
-            <ErrorMessage name="linkedin" />
-          </div>
-        </div>
-      </div>
-
-      <!-- YouTube URL -->
-      <div class="fv-row mb-5">
-        <label class="form-label fs-6 fw-bold text-gray-900">
-          {{ $t("youtube") }}
-        </label>
-        <Field
-          v-model="data.youtube"
-          name="youtube"
-          class="form-control form-control-lg form-control-solid"
-          type="text"
-          autocomplete="off"
-        />
-        <div class="fv-plugins-message-container">
-          <div class="fv-help-block">
-            <ErrorMessage name="youtube" />
-          </div>
-        </div>
-      </div>
-      <div class="fv-row mb-5">
-        <label class="form-label fs-6 fw-bold text-gray-900">
-          {{ $t("x") }}
-        </label>
-        <Field
-          name="x"
-          v-model="data.twitter"
-          class="form-control form-control-lg form-control-solid"
-          type="text"
-          autocomplete="off"
-        />
-        <div class="fv-plugins-message-container">
-          <div class="fv-help-block">
-            <ErrorMessage name="x" />
+            <ErrorMessage name="behance" />
           </div>
         </div>
       </div>
@@ -221,15 +149,9 @@ const { t } = useI18n();
 
 // Validation schema
 const schema = Yup.object().shape({
-  // website: Yup.string().url("Invalid URL").required("Website URL is required"),
-
-  address: Yup.string().required("address is required"),
-  phone2: Yup.string().required("Phone 2 is required"),
   facebook: Yup.string().url("Invalid URL").nullable(),
   instagram: Yup.string().url("Invalid URL").nullable(),
-  linkedin: Yup.string().url("Invalid URL").nullable(),
-  youtube: Yup.string().url("Invalid URL").nullable(),
-  x: Yup.string().url("Invalid URL").nullable(),
+  behance: Yup.string().url("Invalid URL").nullable(),
   email: Yup.string().email("Invalid email").required("Email is required"),
   whatsapp: Yup.string().url("Invalid URL").nullable(),
 });
@@ -246,15 +168,11 @@ const onSubmit = async (values) => {
 
     // Prepare payload
     const payload = {
-      // website: values.website,
-      phone_eg: values.phone2,
+  
       facebook: values.facebook,
       instagram: values.instagram,
-      linkedin: values.linkedin,
-      youtube: values.youtube,
+      behance: values.behance,
       email: values.email,
-      twitter: values.x,
-      address: values.address,
       whatsapp: values.whatsapp,
     };
 

@@ -36,10 +36,10 @@
             <!--begin::Title-->
             <div>
               <div class="fs-5 fw-bold lh-1">
-                {{ formatNumber(Number(data.usersCount)) }}
+                {{ formatNumber(Number(data.productsCount)) }}
               </div>
               <div class="fs-7 text-gray-600 fw-semibold">
-                {{ $t("usersCount") }}
+                {{ $t("productsCount") }}
               </div>
             </div>
             <!--end::Title-->
@@ -64,10 +64,10 @@
             <!--begin::Title-->
             <div>
               <div class="fs-5 fw-bold lh-1">
-                {{ formatNumber(Number(data.sportsCount)) }}
+                {{ formatNumber(Number(data.categoriesCount)) }}
               </div>
               <div class="fs-7 text-gray-600 fw-semibold">
-                {{ $t("sportsCount") }}
+                {{ $t("categoriesCount") }}
               </div>
             </div>
             <!--end::Title-->
@@ -92,10 +92,10 @@
             <!--begin::Title-->
             <div>
               <div class="fs-5 fw-bold lh-1">
-                {{ formatNumber(Number(data.clubsCount)) }}
+                {{ formatNumber(Number(data.contactsCount)) }}
               </div>
               <div class="fs-7 text-gray-600 fw-semibold">
-                {{ $t("clubsCount") }}
+                {{ $t("contactsCount") }}
               </div>
             </div>
             <!--end::Title-->
@@ -120,10 +120,10 @@
             <!--begin::Title-->
             <div>
               <div class="fs-5 fw-bold lh-1">
-                {{ formatNumber(Number(data.positionsCount)) }}
+                {{ formatNumber(Number(data.contactsNotReadCount)) }}
               </div>
               <div class="fs-7 text-gray-600 fw-semibold">
-                {{ $t("positionsCount") }}
+                {{ $t("contactsNotReadCount") }}
               </div>
             </div>
             <!--end::Title-->

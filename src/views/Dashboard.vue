@@ -3,20 +3,6 @@
     <!--begin::Row-->
     <div class="flex gap-5 md:flex-row flex-col mb-8">
       <!--begin::Col-->
-      <!-- <div class="col-xl-4">
-        <MixedWidget12
-          widget-classes="card-xl-stretch"
-          widget-color="#F7D9E3"
-          chart-height="100"
-        />
-      </div>
-      <div class="col-xl-4">
-        <MixedWidget13
-          widget-classes="card-xxl-stretch"
-          widget-color="#CBF0F4"
-          chart-height="100"
-        />
-      </div> -->
 
       <!--begin::Col-->
       <div class="w-full">
@@ -26,25 +12,25 @@
           widget-color="#CBD4F4"
         />
       </div>
-      <div class="w-full">
+      <!-- <div class="w-full">
         <MixedWidget15
           :data="data"
           widget-classes="w-full h-full"
           widget-color="#CBF8A4"
         />
-      </div>
+      </div> -->
       <!--end::Col-->
     </div>
     <!--end::Row-->
 
     <WidgetMoney
       @date="(val) => console.log(val)"
-      :data="data.reportsData"
+      :data="data.contactsData"
       widget-classes="w-full my-8 h-full"
       widget-color="#CBC0A4"
       :height="300"
     />
-    <WidgetMoneyV2
+    <!-- <WidgetMoneyV2
       @date="(val) => console.log(val)"
       :data="data.reportsData"
       widget-classes="w-full my-8 h-full"
@@ -74,11 +60,11 @@
       widget-classes="w-full my-8 h-full"
       widget-color="#CDD5A8"
       :height="300"
-    />
+    /> -->
 
     <Widget1010
-      v-if="data.usersLast.length"
-      :usersLatest="data.usersLast"
+      v-if="data.contactsLast.length"
+      :usersLatest="data.contactsLast"
       widget-classes="card-xl-stretch my-8"
       widget-color="#F7D9E3"
     />
@@ -174,8 +160,8 @@ const fetching = async () => {
   } catch (error) {
     console.error("Error:", error.message);
     loading.value = false;
-    // localStorage.removeItem("authToken");
-    // router.replace({ name: "sign-in" });
+    localStorage.removeItem("authToken");
+    router.replace({ name: "sign-in" });
   } finally {
     loading.value = false;
     isFetching.value = false;

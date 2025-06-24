@@ -9,7 +9,7 @@
       <!--begin::Title-->
       <h3 class="card-title align-items-start flex-column">
         <span class="card-label fw-bold text-gray-600 light:text-black">{{
-          $t("Number Of New users")
+          $t("number_of_new_contact")
         }}</span>
       </h3>
     </div>
@@ -34,16 +34,10 @@
                 {{ $t("phone") }}
               </th>
               <th class="p-0 pb-3 min-w-100px">
-                {{ $t("birthday") }}
+                {{ $t("email") }}
               </th>
               <th class="p-0 pb-3 min-w-100px">
-                {{ $t("current_team") }}
-              </th>
-              <th class="p-0 pb-3 min-w-100px">
-                {{ $t("position") }}
-              </th>
-              <th class="p-0 pb-3 min-w-100px">
-                {{ $t("sport") }}
+                {{ $t("message") }}
               </th>
 
               <th class="p-0 pb-3 w-50px text-end">{{ $t("view") }}</th>
@@ -58,7 +52,7 @@
                     <div class="d-flex align-items-center">
                       <div class="d-flex justify-content-start flex-column">
                         <router-link
-                          :to="`/users/one/${row.id}`"
+                          :to="`/forms/contacts/${row.id}`"
                           class="text-gray-600 light:text-black mb-1"
                           >{{ row.username }}</router-link
                         >
@@ -80,7 +74,7 @@
                       class="text-gray-600 light:text-black fw-bold fs-6 truncate"
                       :class="locale === 'en' ? '' : 'text-end'"
                     >
-                      {{ format(row.birthday, "dd-MM-yyyy") }}
+                      {{ row.email }}
                     </span>
                   </td>
 
@@ -90,32 +84,13 @@
                         `badge py-3 fs-7 truncate`,
                         locale === 'en' ? '' : 'text-end',
                       ]"
-                      >{{ row?.current_team }}</span
-                    >
-                  </td>
-                  <td class="p-0">
-                    <span
-                      :class="[
-                        `badge py-3 fs-7 truncate`,
-                        locale === 'en' ? '' : 'text-end',
-                      ]"
-                      >{{ row?.position?.name || $t("noData") }}</span
-                    >
-                  </td>
-                  <td class="p-0">
-                    <span
-                      :class="[
-                        `badge py-3 fs-7 truncate`,
-                        locale === 'en' ? '' : 'text-end',
-                      ]"
-                    >
-                      {{ row?.position?.sport?.name || $t("noData") }}</span
+                      >{{ row?.message || $t("noData") }}</span
                     >
                   </td>
 
                   <td class="text-end">
                     <router-link
-                      :to="`/users/one/${row.id}`"
+                      :to="`/forms/contacts/${row.id}`"
                       class="btn btn-sm btn-icon btn-bg-light btn-active-color-primary w-30px h-30px"
                     >
                       <KTIcon

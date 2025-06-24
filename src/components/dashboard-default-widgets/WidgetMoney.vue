@@ -13,7 +13,7 @@
             {{ $t("reportsData") }}
           </span>
         </h3>
-        <div>
+        <!-- <div>
           <el-date-picker
             v-model="date"
             type="months"
@@ -21,7 +21,7 @@
             :disabled-date="disabledAfterCurrentMonth"
             value-format="YYYY-MM"
           />
-        </div>
+        </div> -->
       </div>
 
       <!--end::Title-->
