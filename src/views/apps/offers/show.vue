@@ -57,6 +57,7 @@
     <!-- Table -->
     <div class="card-body pt-0">
       <Datatable
+        v-if="per_page"
         @on-sort="sort"
         @on-items-select="onItemSelect"
         :data="tableData"
@@ -68,6 +69,7 @@
         :loading="load"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :itemsPerPage="per_page"
       >
         <!-- Username Column -->
         <template v-slot:name="{ row: publisher }">{{
@@ -115,13 +117,20 @@
                 {{ $t("edit") }}
               </router-link>
             </div>
-            <div class="menu-item px-3">
+            <!-- <div class="menu-item px-3">
               <router-link
                 class="menu-link px-3 w-full"
                 :to="`/apps/offers/${publisher.id}`"
               >
                 {{ $t("view") }}
               </router-link>
+            </div> -->
+            <div class="menu-item px-3">
+              <a
+                @click="showContactDetails(publisher)"
+                class="menu-link px-3"
+                >{{ $t("show") }}</a
+              >
             </div>
             <div class="menu-item px-3">
               <a
@@ -133,6 +142,9 @@
           </div>
         </template>
       </Datatable>
+      <div v-else class="w-full h-screen grid place-items-center">
+        <span class="loader"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -147,6 +159,7 @@ import Swal from "sweetalert2";
 import Datatable from "@/components/kt-datatable/KTDataTableV2.vue";
 import Stars from "@/components/StarsWithoutText.vue";
 import { useRouter } from "vue-router";
+const per_page = ref();
 
 const router = useRouter();
 const load = ref(false);
@@ -250,10 +263,11 @@ const fetching = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data.offers];
     initPublishers.value = [...tableData.value];
     dataVal.value = data.data.meta.total;
     initaialdataVal.value = dataVal.value;
+    per_page.value = data.data.meta.per_page;
 
     load.value = false;
   } catch (error) {
@@ -405,4 +419,20 @@ onMounted(() => {
   // Fetch initial data
   fetching();
 });
+
+const showContactDetails = (contact) => {
+  Swal.fire({
+    title: "Offer Details",
+    html: `
+      <div class="text-start h-[500px]">
+        <p><strong>Name:</strong> ${contact.name}</p>
+        <p><strong>Start Date:</strong> ${contact.start_date}</p>
+        <p><strong>End Date:</strong> ${contact.end_date}</p>
+        <div class="flex items-center gap-4"><strong>Image:</strong> <img class="w-[100px] rounded-lg" src="${contact.image}" /></div>
+      </div>
+    `,
+    confirmButtonText: "Close",
+    customClass: { confirmButton: "btn btn-primary" },
+  });
+};
 </script>

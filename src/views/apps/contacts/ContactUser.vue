@@ -36,7 +36,7 @@
               href="#"
               class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"
             >
-              {{ dataToShow.name }}
+              {{ dataToShow.username }}
             </a>
             <!--end::Name-->
           </div>
@@ -70,14 +70,6 @@
               <div class="text-gray-600">{{ dataToShow.phone }}</div>
               <!--end::Email-->
 
-              <!--begin::Phone-->
-              <div class="fw-bold mt-5">{{ $t("company") }}</div>
-              <div class="text-gray-600">{{ dataToShow.company }}</div>
-              <!--end::Phone-->
-              <!--begin::Phone-->
-              <div class="fw-bold mt-5">{{ $t("city") }}</div>
-              <div class="text-gray-600">{{ dataToShow.city }}</div>
-              <!--end::Phone-->
               <!--begin::Phone-->
               <div class="fw-bold mt-5">{{ $t("message") }}</div>
               <div class="text-gray-600">{{ dataToShow.message }}</div>
@@ -174,7 +166,7 @@ const generatePDF = () => {
           <h1 style="color: #3699FF; margin: 0; font-size: 24px;">${t("contact_details")}</h1>
           <p style="margin: 5px 0 0; color: #666; font-size: 14px;">${new Date().toLocaleDateString()}</p>
         </div>
-        <img src="${logo}" style="width: 100px;height: 100px;background-color: #000000;padding:10px;border-radius:50%;" alt="Logo">
+        <img src="${logo}" style="width: 100px;height: 100px;padding:10px;border-radius:50%;" alt="Logo">
       </div>
       
       <!-- Main Content -->
@@ -188,7 +180,7 @@ const generatePDF = () => {
         <table style="width: 100%; border-collapse: collapse;">
           <tr style="border-bottom: 1px solid #eee;">
             <td style="padding: 12px 0; font-weight: bold; width: 30%;">${"name"}:</td>
-            <td style="padding: 12px 0;">${dataToShow.value.name}</td>
+            <td style="padding: 12px 0;">${dataToShow.value.username}</td>
           </tr>
           <tr style="border-bottom: 1px solid #eee;">
             <td style="padding: 12px 0; font-weight: bold; width: 30%;">${"email"}:</td>
@@ -197,14 +189,6 @@ const generatePDF = () => {
           <tr style="border-bottom: 1px solid #eee;">
             <td style="padding: 12px 0; font-weight: bold;">${"phone"}:</td>
             <td style="padding: 12px 0;">${dataToShow.value.phone}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 12px 0; font-weight: bold;">${"company"}:</td>
-            <td style="padding: 12px 0;">${dataToShow.value.company}</td>
-          </tr>
-          <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 12px 0; font-weight: bold;">${"city"}:</td>
-            <td style="padding: 12px 0;">${dataToShow.value.city}</td>
           </tr>
          
           <tr>
@@ -218,25 +202,9 @@ const generatePDF = () => {
     </div>
   `;
 
-  /*
-   <img src="/media/temp.webp" style="width: 100%; height: 100%; object-fit: cover;" alt="Profile">
-   <tr style="border-bottom: 1px solid #eee;">
-            <td style="padding: 12px 0; font-weight: bold;">${t("status")}:</td>
-            <td style="padding: 12px 0;">
-              <span style="background-color: ${getStatusColor(dataToShow.value.status)};color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px;padding-bottom:12px">
-                ${dataToShow.value.status}
-              </span>
-            </td>
-          </tr>
-          <!-- Footer -->
-      <div style="border-top: 1px solid #eee; padding-top: 15px; text-align: center; color: #666; font-size: 12px;">
-        <p>${t("generated_by")} ${"Megatron" || "System"} • ${t("confidential")}</p>
-      </div>
-  */
-  // PDF options
   const opt = {
     margin: 10,
-    filename: `contact_${dataToShow.value.name}_${new Date().toISOString().split("T")[0]}.pdf`,
+    filename: `contact_${dataToShow.value.username}_${new Date().toISOString().split("T")[0]}.pdf`,
     image: { type: "jpeg", quality: 0.98 },
     html2canvas: { scale: 2 },
     jsPDF: {

@@ -9,7 +9,7 @@
       <h1
         class="page-heading d-flex text-gray-900 fw-bold fs-3 flex-column justify-content-center my-0"
       >
-        {{ pageTitle }}
+        {{ $t(`${pageTitle}`) }}
       </h1>
       <!--end::Title-->
 
@@ -25,9 +25,9 @@
       >
         <!--begin::Item-->
         <li class="breadcrumb-item text-muted">
-          <router-link to="/" class="text-muted text-hover-primary"
-            >Home</router-link
-          >
+          <router-link to="/" class="text-muted text-hover-primary">{{
+            $t("Home")
+          }}</router-link>
         </li>
         <!--end::Item-->
         <template v-for="(item, i) in breadcrumbs" :key="i">
@@ -37,7 +37,7 @@
           </li>
           <!--end::Item-->
           <!--begin::Item-->
-          <li class="breadcrumb-item text-muted">{{ item }}</li>
+          <li class="breadcrumb-item text-muted">{{ $t(item) }}</li>
           <!--end::Item-->
         </template>
       </ul>

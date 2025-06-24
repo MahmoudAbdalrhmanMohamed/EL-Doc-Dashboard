@@ -2,7 +2,7 @@
   <!--begin::Layout-->
   <div class="flex flex-col">
     <!--begin::Sidebar-->
-    <div v-if="clubData" class="flex-column flex-lg-row-auto w-full mb-10">
+    <div v-if="productData" class="flex-column flex-lg-row-auto w-full mb-10">
       <!--begin::Card-->
       <div class="card mb-5 mb-xl-8">
         <!--begin::Card body-->
@@ -12,9 +12,8 @@
             <!--begin::Avatar-->
             <div class="symbol symbol-100px symbol-circle mb-7">
               <img
-                :src="clubData.logo || '/media/avatars/blank.png'"
-                alt="Club Logo"
-                @error="clubData.logo = '/media/avatars/blank.png'"
+                src="/media/avatars/blank.png"
+                alt="Product Image"
                 class="rounded-full w-[100px] h-[100px]"
               />
             </div>
@@ -25,24 +24,15 @@
               href="#"
               class="fs-3 text-gray-800 text-hover-primary fw-bold mb-1"
             >
-              {{ clubData.name }}
+              {{ productData.name }}
             </a>
             <!--end::Name-->
 
-            <!--begin::Location-->
-            <div class="text-muted fs-6 mb-3">
-              <KTIcon icon-name="location" icon-class="fs-4 me-1" />
-              {{ clubData.location }}
+            <!--begin::Price-->
+            <div class="fs-2 text-primary fw-bold mb-3">
+              {{ productData.price }} {{ $t("pound") }}
             </div>
-            <!--end::Location-->
-
-            <!--begin::Status-->
-            <span
-              :class="`badge badge-light-${clubData.status === 'active' ? 'success' : 'danger'}`"
-            >
-              {{ clubData.status }}
-            </span>
-            <!--end::Status-->
+            <!--end::Price-->
           </div>
           <!--end::Summary-->
 
@@ -53,7 +43,7 @@
               role="button"
               @click="toggleDetails"
             >
-              {{ $t("clubDetails") }}
+              {{ $t("productDetails") }}
               <span class="ms-2" :class="{ 'rotate-180': isDetailsOpen }">
                 <KTIcon icon-name="down" icon-class="fs-3" />
               </span>
@@ -62,35 +52,35 @@
           <!--end::Details toggle-->
 
           <!--begin::Details content-->
-          <div v-if="isDetailsOpen" id="kt_club_details">
+          <div v-if="isDetailsOpen" id="kt_product_details">
             <div class="py-5 fs-6">
               <!--begin::Info Items-->
               <div class="d-flex flex-column gap-5">
                 <div>
-                  <div class="fw-bold">{{ $t("established") }}</div>
+                  <div class="fw-bold">{{ $t("colors") }}</div>
                   <div class="text-gray-600">
-                    {{ formatDate(clubData.established_date) }}
+                    {{ productData.color }}
                   </div>
                 </div>
 
-                <div>
-                  <div class="fw-bold">{{ $t("membersCount") }}</div>
+                <div v-if="productData?.material">
+                  <div class="fw-bold">{{ $t("material") }}</div>
                   <div class="text-gray-600">
-                    {{ clubData.members_count }}
-                  </div>
-                </div>
-
-                <div>
-                  <div class="fw-bold">{{ $t("facilities") }}</div>
-                  <div class="text-gray-600">
-                    {{ clubData.facilities || $t("noFacilities") }}
+                    {{ productData.material }}
                   </div>
                 </div>
 
                 <div>
                   <div class="fw-bold">{{ $t("description") }}</div>
                   <div class="text-gray-600">
-                    {{ clubData.description }}
+                    {{ productData.description }}
+                  </div>
+                </div>
+
+                <div>
+                  <div class="fw-bold">{{ $t("createdAt") }}</div>
+                  <div class="text-gray-600">
+                    {{ formatDate(productData.created_at) }}
                   </div>
                 </div>
               </div>
@@ -111,52 +101,15 @@
     </div>
 
     <!--begin::Main Content-->
-    <div v-if="clubData" class="flex-lg-row-fluid">
+    <div v-if="productData" class="flex-lg-row-fluid">
       <!--begin::Tabs-->
       <ul class="nav nav-tabs nav-line-tabs nav-line-tabs-2x mb-5 fs-6">
         <li class="nav-item">
           <a
             class="nav-link active"
             data-bs-toggle="tab"
-            href="#kt_club_followers_tab"
-            >{{ $t("followers") }}</a
-          >
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" data-bs-toggle="tab" href="#kt_club_videos_tab">{{
-            $t("reels")
-          }}</a>
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            data-bs-toggle="tab"
-            href="#kt_club_coaches_tab"
-            >{{ $t("coaches") }}</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            data-bs-toggle="tab"
-            href="#kt_club_editors_tab"
-            >{{ $t("editors") }}</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            data-bs-toggle="tab"
-            href="#kt_club_poistions_tab"
-            >{{ $t("sports") }}</a
-          >
-        </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            data-bs-toggle="tab"
-            href="#kt_club_videos_tabV2"
-            >{{ $t("videos") }}</a
+            href="#kt_product_images_tab"
+            >{{ $t("images") }}</a
           >
         </li>
       </ul>
@@ -170,31 +123,8 @@
           id="kt_club_followers_tab"
           role="tabpanel"
         >
-          <Followers :club-id="clubData.id" />
+          <Followers :club-id="productData.id" />
         </div>
-        <!--end::Followers Tab-->
-
-        <!--begin::Videos Tab-->
-        <div class="tab-pane fade" id="kt_club_videos_tab" role="tabpanel">
-          <Videos :club-id="clubData.id" />
-        </div>
-        <!--end::Videos Tab-->
-
-        <!--begin::Coaches Tab-->
-        <div class="tab-pane fade" id="kt_club_coaches_tab" role="tabpanel">
-          <Coaches :club-id="clubData.id" />
-        </div>
-        <div class="tab-pane fade" id="kt_club_editors_tab" role="tabpanel">
-          <Editors :club-id="clubData.id" />
-        </div>
-        <div class="tab-pane fade" id="kt_club_poistions_tab" role="tabpanel">
-          <Poistions :club-id="clubData.id" />
-        </div>
-        <div class="tab-pane fade" id="kt_club_videos_tabV2" role="tabpanel">
-          <VideosV2 :club-id="clubData.id" />
-        </div>
-
-        <!--end::Coaches Tab-->
       </div>
       <!--end::Tab Content-->
     </div>
@@ -204,15 +134,10 @@
 </template>
 
 <script setup>
+import Followers from "@/components/cards/Followers.vue";
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
-import Videos from "@/components/cards/Videos.vue";
-import VideosV2 from "@/components/cards/VideosV2.vue";
-import Followers from "@/components/cards/Followers.vue";
-import Coaches from "@/components/cards/Coaches.vue";
-import Editors from "@/components/cards/Editors.vue";
-import Poistions from "@/components/cards/Poistions.vue";
 import KTIcon from "@/core/helpers/kt-icon/KTIcon.vue";
 
 const { t, locale } = useI18n();
@@ -220,7 +145,7 @@ const route = useRoute();
 
 // Reactive state
 const isDetailsOpen = ref(true);
-const clubData = ref(null);
+const productData = ref(null);
 const loading = ref(false);
 
 // Toggle details visibility
@@ -233,42 +158,42 @@ const formatDate = (dateString) => {
   return new Date(dateString).toLocaleDateString(locale.value);
 };
 
-// Fetch club data
-const fetchClubData = async () => {
+// Fetch product data
+const fetchProductData = async () => {
   try {
     loading.value = true;
 
+    // This would be your actual API endpoint
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/clubs/${route.params.id}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/products/${route.params.id}`,
       {
         method: "GET",
         headers: {
           "X-localization": locale.value,
           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          accept: "application/json",
         },
       },
     );
 
     if (!response.ok) {
-      throw new Error(t("failedToLoadClubData"));
+      throw new Error(t("failedToLoadProductData"));
     }
 
     const data = await response.json();
-    clubData.value = data.data;
+    productData.value = data.data;
   } catch (error) {
-    console.error("Error fetching club data:", error);
+    console.error("Error fetching product data:", error);
     // Show error message to user
   } finally {
     loading.value = false;
   }
 };
-
-// Fetch initial data
-fetchClubData();
+fetchProductData();
 </script>
 
 <style scoped>
-/* Club logo styling */
+/* Product image styling */
 .symbol img {
   object-fit: cover;
   border: 3px solid #f5f5f5;
@@ -281,17 +206,6 @@ fetchClubData();
 
 .rotate-180 {
   transform: rotate(180deg);
-}
-
-/* Badge styling */
-.badge-light-success {
-  background-color: #e8fff3;
-  color: #50cd89;
-}
-
-.badge-light-danger {
-  background-color: #fff5f8;
-  color: #f1416c;
 }
 
 /* Tab styling */

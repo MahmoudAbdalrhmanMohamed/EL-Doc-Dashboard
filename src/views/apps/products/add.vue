@@ -27,9 +27,8 @@
             $t(`price`)
           }}</label>
           <el-form-item :prop="`price`">
-            <el-input
-              type="number"
-              class="bg-[var(--bs-gray-100)] border-[var(--bs-gray-100)] rounded-lg"
+            <el-input-number
+              class="bg-[var(--bs-gray-100)] w-full border-[var(--bs-gray-100)] rounded-lg"
               v-model="formData.price"
               autocomplete="off"
             />
@@ -69,13 +68,12 @@
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("categories")
           }}</label>
-          <el-form-item prop="category_ids">
+          <el-form-item prop="category_id">
             <el-select
-              v-model="formData.category_ids"
+              v-model="formData.category_id"
               :placeholder="$t('select_categories')"
               size="large"
               class="w-full"
-              multiple
               filterable
               remote
               :remote-method="fetchCategories"
@@ -84,16 +82,16 @@
               <el-option
                 v-for="category in categories"
                 :key="category.id"
-                :label="category.name[locale]"
+                :label="category.name"
                 :value="category.id"
               >
                 <div class="flex items-center gap-4">
                   <img
                     :src="category.image"
                     class="w-12 h-12"
-                    :alt="category.name[locale]"
+                    :alt="category.name"
                   />
-                  <p>{{ category.name[locale] }}</p>
+                  <p>{{ category.name }}</p>
                 </div>
               </el-option>
             </el-select>
@@ -240,7 +238,7 @@ const formData = ref({
   price: null,
   color: "",
   material: "",
-  category_ids: [],
+  category_id: "",
   sizes: [{ sizeName: "", sizePrice: null }],
   main_image: [],
   images: [],
@@ -262,9 +260,9 @@ const rules = ref({
   ],
   color: [{ required: true, message: "Color is required", trigger: "change" }],
   material: [
-    { required: true, message: "Material is required", trigger: "change" },
+    { required: false, message: "Material is required", trigger: "change" },
   ],
-  category_ids: [
+  category_id: [
     { required: true, message: "Categories are required", trigger: "change" },
   ],
   sizes: [
@@ -392,19 +390,18 @@ const onSubmit = () => {
       payload.append("description", formData.value.description);
 
       // Append categories
-      formData.value.category_ids.forEach((id) => {
-        payload.append("category_ids[]", id);
-      });
+
+      payload.append("category_id", formData.value.category_id);
 
       // Append sizes
       formData.value.sizes.forEach((size, index) => {
-        payload.append(`sizes[${index}][name]`, size.sizeName);
-        payload.append(`sizes[${index}][price]`, size.sizePrice);
+        payload.append(`sizes[${index}]`, size.sizeName);
+        payload.append(`prices[${index}]`, size.sizePrice);
       });
 
       // Append main image
       if (formData.value.main_image.length > 0) {
-        payload.append("main_image", formData.value.main_image[0].raw);
+        payload.append("image", formData.value.main_image[0].raw);
       }
 
       // Append additional images
@@ -418,6 +415,7 @@ const onSubmit = () => {
           method: "POST",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            accept: "application/json",
           },
           body: payload,
         },
@@ -453,17 +451,6 @@ const onSubmit = () => {
 
 const resetForm = () => {
   formRef.value?.resetFields();
-  formData.value = {
-    name: "",
-    price: 0,
-    color: "",
-    material: "",
-    category_ids: [],
-    sizes: [{ sizeName: "", sizePrice: 0 }],
-    main_image: [],
-    images: [],
-    description: "",
-  };
 };
 
 // Initialize categories

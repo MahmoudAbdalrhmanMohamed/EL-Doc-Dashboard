@@ -15,7 +15,7 @@
           v-model="search"
           @input="debouncedSearch"
           class="form-control form-control-solid w-250px ps-15"
-          :placeholder="$t('searchReports')"
+          :placeholder="$t('search')"
         />
       </div>
 
@@ -45,7 +45,7 @@
             {{ $t("deleteSelected") }}
           </button>
         </div>
-        <div
+        <!-- <div
           v-if="selectedIds.length"
           class="d-flex justify-content-end ms-4 align-items-center"
           data-kt-customer-table-toolbar="selected"
@@ -59,13 +59,14 @@
             <KTIcon icon-name="exit-up" icon-class="fs-2" />
             {{ $t("exportToExcel") }}
           </button>
-        </div>
+        </div> -->
       </div>
     </div>
 
     <!-- Table -->
     <div class="card-body pt-0">
       <Datatable
+        v-if="per_page"
         @on-sort="sort"
         @on-items-select="onItemSelect"
         :data="tableData"
@@ -77,23 +78,17 @@
         :loading="load"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :itemsPerPage="per_page"
       >
         <!-- Full Name Column -->
-        <template v-slot:user="{ row: contact }">{{
-          contact.user.username
+        <template v-slot:username="{ row: contact }">{{
+          contact.username
         }}</template>
         <!-- Phone Column -->
-        <template v-slot:reporter="{ row: contact }">
-          {{ contact.reporter.username }}
+        <template v-slot:phone="{ row: contact }">
+          {{ contact.phone }}
         </template>
-        <template v-slot:type="{ row: contact }">{{ contact.type }}</template>
-        <!-- Email Column -->
-        <template v-slot:status="{ row: contact }">{{
-          contact.status
-        }}</template>
-        <template v-slot:created_at="{ row: contact }">{{
-          contact.created_at
-        }}</template>
+        <template v-slot:email="{ row: contact }">{{ contact.email }}</template>
 
         <!-- Interests Column -->
 
@@ -113,25 +108,9 @@
             aria-labelledby="dropdownMenuButton"
           >
             <div class="menu-item px-3">
-              <a
-                @click="updateReportStatus(contact.id, 'resolved')"
-                class="menu-link px-3"
-              >
-                {{ $t("markAsResolved") }}
-              </a>
-            </div>
-            <div class="menu-item px-3">
-              <a
-                @click="updateReportStatus(contact.id, 'rejected')"
-                class="menu-link px-3"
-              >
-                {{ $t("rejectReport") }}
-              </a>
-            </div>
-            <div class="menu-item px-3">
               <router-link
                 class="menu-link px-3 w-full"
-                :to="`/apps/reports/${contact.id}`"
+                :to="`/forms/contacts/${contact.id}`"
               >
                 {{ $t("show") }}
               </router-link>
@@ -142,9 +121,17 @@
                 $t("delete")
               }}</a>
             </div>
+            <div class="menu-item px-3">
+              <a @click="showContactDetails(contact)" class="menu-link px-3">{{
+                $t("quickShow")
+              }}</a>
+            </div>
           </div>
         </template>
       </Datatable>
+      <div v-else class="w-full h-screen grid place-items-center">
+        <span class="loader"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -167,6 +154,7 @@ const search = ref("");
 const tableData = ref([]);
 const initContacts = ref([]);
 const { locale } = useI18n();
+const per_page = ref();
 
 // Fetch contacts
 const fetching = async (page = 1) => {
@@ -174,7 +162,7 @@ const fetching = async (page = 1) => {
     load.value = true;
 
     const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/reports?page=${page}`,
+      `${import.meta.env.VITE_APP_API_URL_NEW}/contacts?page=${page}`,
       {
         method: "GET",
         headers: {
@@ -194,9 +182,10 @@ const fetching = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data.contacts];
     initContacts.value = [...tableData.value];
     dataVal.value = data.data.meta.total;
+    per_page.value = data.data.meta.per_page;
 
     load.value = false;
   } catch (error) {
@@ -217,33 +206,21 @@ watch(
 // Table header configuration
 const tableHeader = ref([
   {
-    columnName: "user",
-    columnLabel: "user",
+    columnName: "username",
+    columnLabel: "username",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "reporter",
-    columnLabel: "reporter",
+    columnName: "phone",
+    columnLabel: "phone",
     sortEnabled: true,
     columnWidth: 175,
   },
   {
-    columnName: "type",
-    columnLabel: "type",
+    columnName: "email",
+    columnLabel: "email",
     sortEnabled: true,
-    columnWidth: 175,
-  },
-  {
-    columnName: "status",
-    columnLabel: "status",
-    sortEnabled: false,
-    columnWidth: 175,
-  },
-  {
-    columnName: "created_at",
-    columnLabel: "created_at",
-    sortEnabled: false,
     columnWidth: 175,
   },
 
@@ -257,14 +234,25 @@ const tableHeader = ref([
 
 // Show contact details
 const showContactDetails = (contact) => {
+  // Swal.fire({
+  //   title: "Contact Details",
+  //   html: `
+  //      <div class="w-full h-[100px] grid place-items-center">
+  //       <span class="loader"></span>
+  //     </div>
+  //   `,
+  //   confirmButtonText: "Close",
+  //   customClass: { confirmButton: "btn btn-primary" },
+  // });
+
   Swal.fire({
     title: "Contact Details",
     html: `
       <div class="text-start">
-        <p><strong>Name:</strong> ${contact.name}</p>
+        <p><strong>Name:</strong> ${contact.username}</p>
         <p><strong>Email:</strong> ${contact.email}</p>
         <p><strong>Phone:</strong> ${contact.phone}</p>
-        <p><strong>Interests:</strong> ${contact.interests.join(", ")}</p>
+        <p><strong>Message:</strong> ${contact.message}</p>
       </div>
     `,
     confirmButtonText: "Close",
@@ -289,7 +277,7 @@ const deleteContact = async (id) => {
 
   if (confirmResult.isConfirmed) {
     try {
-      await useFetch(`${import.meta.env.VITE_APP_API_URL_NEW}/reports/${id}`, {
+      await useFetch(`${import.meta.env.VITE_APP_API_URL_NEW}/contacts/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("authToken")}`,
@@ -327,7 +315,7 @@ const deleteSelectedContacts = async () => {
 
   const confirmResult = await Swal.fire({
     title: "Are you sure?",
-    text: `You are about to delete ${selectedIds.value.length} reports.`,
+    text: `You are about to delete ${selectedIds.value.length} contacts.`,
     icon: "warning",
     showCancelButton: true,
     confirmButtonText: "Yes, delete them!",
@@ -342,12 +330,15 @@ const deleteSelectedContacts = async () => {
     try {
       await Promise.all(
         selectedIds.value.map((id) =>
-          useFetch(`${import.meta.env.VITE_APP_API_URL_NEW}/reports/${id.id}`, {
-            method: "DELETE",
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+          useFetch(
+            `${import.meta.env.VITE_APP_API_URL_NEW}/contacts/${id.id}`,
+            {
+              method: "DELETE",
+              headers: {
+                Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+              },
             },
-          }),
+          ),
         ),
       );
 
@@ -360,17 +351,17 @@ const deleteSelectedContacts = async () => {
 
       Swal.fire({
         title: "Deleted!",
-        text: "The selected reports have been deleted.",
+        text: "The selected contacts have been deleted.",
         icon: "success",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-primary" },
       });
       selectedIds.value = [];
     } catch (error) {
-      console.error("Error deleting selected reports:", error);
+      console.error("Error deleting selected contacts:", error);
       Swal.fire({
         title: "Error!",
-        text: "Failed to delete some reports. Please try again.",
+        text: "Failed to delete some contacts. Please try again.",
         icon: "error",
         confirmButtonText: "OK",
         customClass: { confirmButton: "btn btn-danger" },
@@ -425,70 +416,6 @@ onMounted(() => {
 });
 
 import * as XLSX from "xlsx";
-const updateReportStatus = async (reportId, status) => {
-  const actionText = status === "resolved" ? "resolve" : "reject";
-
-  const confirmResult = await Swal.fire({
-    title: t("areYouSure"),
-    text: t(`confirm${status === "resolved" ? "Resolve" : "Reject"}Report`),
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonText: t(`yes${status === "resolved" ? "Resolve" : "Reject"}`),
-    cancelButtonText: t("cancel"),
-    customClass: {
-      confirmButton: "btn btn-primary",
-      cancelButton: "btn btn-secondary",
-    },
-  });
-
-  if (!confirmResult.isConfirmed) return;
-
-  try {
-    const response = await fetch(
-      `${import.meta.env.VITE_APP_API_URL_NEW}/reports/${reportId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "X-localization": locale.value,
-          Authorization: `Bearer ${localStorage.getItem("authToken")}`,
-        },
-        body: JSON.stringify({ status }),
-      },
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || t("updateReportFailed"));
-    }
-
-    // Update the report status in the table
-    const updatedReport = await response.json();
-    const index = tableData.value.findIndex((r) => r.id === reportId);
-    if (index !== -1) {
-      tableData.value[index].status = status;
-    }
-
-    Swal.fire({
-      title: t("success"),
-      text: t(
-        `report${status === "resolved" ? "Resolved" : "Rejected"}Success`,
-      ),
-      icon: "success",
-      confirmButtonText: "OK",
-      customClass: { confirmButton: "btn btn-primary" },
-    });
-  } catch (error) {
-    console.error("Error updating report status:", error);
-    Swal.fire({
-      title: t("error"),
-      text: error.message || t("somethingWentWrong"),
-      icon: "error",
-      confirmButtonText: "OK",
-      customClass: { confirmButton: "btn btn-danger" },
-    });
-  }
-};
 
 const exportToExcel = () => {
   if (!selectedIds.value.length) return;

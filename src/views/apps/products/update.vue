@@ -69,13 +69,12 @@
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("categories")
           }}</label>
-          <el-form-item prop="category_ids">
+          <el-form-item prop="category_id">
             <el-select
-              v-model="formData.category_ids"
+              v-model="formData.category_id"
               :placeholder="$t('select_categories')"
               size="large"
               class="w-full"
-              multiple
               filterable
               remote
               :remote-method="fetchCategories"
@@ -84,16 +83,16 @@
               <el-option
                 v-for="category in categories"
                 :key="category.id"
-                :label="category.name[locale]"
+                :label="category.name"
                 :value="category.id"
               >
                 <div class="flex items-center gap-4">
                   <img
                     :src="category.image"
                     class="w-12 h-12"
-                    :alt="category.name[locale]"
+                    :alt="category.name"
                   />
-                  <p>{{ category.name[locale] }}</p>
+                  <p>{{ category.name }}</p>
                 </div>
               </el-option>
             </el-select>
@@ -101,11 +100,11 @@
         </div>
 
         <!-- Sizes (Dynamic Fields) -->
-        <div class="fv-row mb-10">
+        <div class="fv-row mb-10 border p-2">
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("sizes")
           }}</label>
-          <el-form-item prop="sizes">
+          <el-form-item class="border p-2" prop="sizes">
             <div
               v-for="(size, index) in formData.sizes"
               :key="index"
@@ -131,10 +130,10 @@
                 {{ $t("remove") }}
               </el-button>
             </div>
-            <el-button type="primary" @click="addSize">
-              {{ $t("add_size") }}
-            </el-button>
           </el-form-item>
+          <el-button type="primary" @click="addSize">
+            {{ $t("add_size") }}
+          </el-button>
         </div>
 
         <!-- Main Image Uploader -->
@@ -159,7 +158,7 @@
         </div>
 
         <!-- Additional Images Uploader -->
-        <div class="fv-row mb-10">
+        <!-- <div class="fv-row mb-10">
           <label class="form-label fs-6 fw-bold text-gray-900">{{
             $t("additional_images")
           }}</label>
@@ -177,7 +176,7 @@
               <el-button type="primary">{{ $t("upload") }}</el-button>
             </el-upload>
           </el-form-item>
-        </div>
+        </div> -->
 
         <!-- Description -->
         <div class="fv-row mb-10">
@@ -187,7 +186,7 @@
           <el-form-item prop="description">
             <el-input
               type="textarea"
-              rows="5"
+              :rows="5"
               v-model="formData.description"
             ></el-input>
           </el-form-item>
@@ -238,13 +237,13 @@ const route = useRoute();
 // Form Data
 const formData = ref({
   name: "",
-  price: 0,
+  price: null,
   color: "",
   material: "",
-  category_ids: [],
+  category_id: "",
   sizes: [{ sizeName: "", sizePrice: 0 }],
   main_image: [],
-  images: [],
+  // images: [],
   description: "",
 });
 
@@ -263,9 +262,9 @@ const rules = ref({
   ],
   color: [{ required: true, message: "Color is required", trigger: "change" }],
   material: [
-    { required: true, message: "Material is required", trigger: "change" },
+    { required: false, message: "Material is required", trigger: "change" },
   ],
-  category_ids: [
+  category_id: [
     { required: true, message: "Categories are required", trigger: "change" },
   ],
   sizes: [
@@ -388,17 +387,13 @@ const onSubmit = () => {
       payload.append("color", formData.value.color);
       payload.append("material", formData.value.material);
       payload.append("description", formData.value.description);
-      payload.append("_method", "PUT");
 
-      // Append categories
-      formData.value.category_ids.forEach((id) => {
-        payload.append("category_ids[]", id);
-      });
+      payload.append("category_id", formData.value.category_id);
 
       // Append sizes
       formData.value.sizes.forEach((size, index) => {
-        payload.append(`sizes[${index}][name]`, size.sizeName);
-        payload.append(`sizes[${index}][price]`, size.sizePrice);
+        payload.append(`sizes[${index}]`, size.sizeName);
+        payload.append(`prices[${index}]`, size.sizePrice);
       });
 
       // Append main image if changed
@@ -406,22 +401,18 @@ const onSubmit = () => {
         formData.value.main_image.length > 0 &&
         formData.value.main_image[0].raw
       ) {
-        payload.append("main_image", formData.value.main_image[0].raw);
+        payload.append("image", formData.value.main_image[0].raw);
       }
 
       // Append additional images if changed
-      formData.value.images.forEach((image) => {
-        if (image.raw) {
-          payload.append("images[]", image.raw);
-        }
-      });
 
       const response = await fetch(
-        `${import.meta.env.VITE_APP_API_URL_NEW}/products/${route.params.id}`,
+        `${import.meta.env.VITE_APP_API_URL_NEW}/products/${route.params.id}?_method=PUT`,
         {
           method: "POST",
           headers: {
             Authorization: `Bearer ${localStorage.getItem("authToken")}`,
+            accept: "application/json",
           },
           body: payload,
         },
@@ -477,7 +468,7 @@ const fetchProductData = async () => {
         price: productData.price,
         color: productData.color,
         material: productData.material,
-        category_ids: productData.categories?.map((c) => c.id) || [],
+        category_id: productData.category.id,
         sizes:
           productData.sizes?.length > 0
             ? productData.sizes.map((s) => ({
@@ -486,16 +477,16 @@ const fetchProductData = async () => {
               }))
             : [{ sizeName: "", sizePrice: 0 }],
         description: productData.description,
-        main_image: productData.main_image
-          ? [{ url: productData.main_image, name: "Main Image" }]
+        main_image: productData.image
+          ? [{ url: productData.image, name: "Main Image" }]
           : [],
-        images:
-          productData.images?.map((img) => ({
-            url: img,
-            name: "Product Image",
-          })) || [],
+        // images:
+        //   productData.images?.map((img) => ({
+        //     url: img,
+        //     name: "Product Image",
+        //   })) || [],
       };
-
+      await fetchCategories(productData.category.name);
       loading.value = false;
     } else {
       throw new Error("Failed to fetch product data.");
@@ -507,6 +498,6 @@ const fetchProductData = async () => {
 };
 
 // Initialize
-fetchCategories();
+
 fetchProductData();
 </script>

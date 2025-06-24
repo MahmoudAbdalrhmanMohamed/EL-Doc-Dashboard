@@ -84,6 +84,7 @@
 import { ref } from "vue";
 import Swal from "sweetalert2";
 import { useRouter, useRoute } from "vue-router";
+import { format } from "date-fns";
 
 const formRef = ref(null);
 const dialogImageUrl = ref(null);
@@ -136,10 +137,12 @@ const onSubmit = () => {
     loading.value = true;
 
     try {
+      const test = format(formData.value.date_range[0], "yyyy-MM-dd");
+      const test2 = format(formData.value.date_range[1], "yyyy-MM-dd");
       const payload = new FormData();
       payload.append("name", formData.value.name);
-      payload.append("start_date", formData.value.date_range[0].toISOString());
-      payload.append("end_date", formData.value.date_range[1].toISOString());
+      payload.append("start_date", test);
+      payload.append("end_date", test2);
 
       // Only append image if a new one was selected
       if (

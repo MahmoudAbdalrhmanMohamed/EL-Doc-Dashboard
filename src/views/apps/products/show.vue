@@ -57,6 +57,7 @@
     <!-- Table -->
     <div class="card-body pt-0">
       <Datatable
+        v-if="per_page"
         @on-sort="sort"
         @on-items-select="onItemSelect"
         :data="tableData"
@@ -68,13 +69,14 @@
         :loading="load"
         :totalPages="Number(dataVal)"
         @page-change="fetching"
+        :itemsPerPage="per_page"
       >
         <!-- Username Column -->
         <template v-slot:name="{ row: publisher }">{{
           publisher.name
         }}</template>
         <template v-slot:categories="{ row: publisher }">{{
-          publisher.categories
+          publisher.category.name
         }}</template>
 
         <template v-slot:image="{ row: publisher }">
@@ -85,7 +87,7 @@
               console.log('test');
               publisher.image = '/media/avatars/blank.png';
             "
-            class="w-40 h-40 rounded-full"
+            class="w-32 h-40 rounded-lg"
           />
         </template>
 
@@ -130,6 +132,9 @@
           </div>
         </template>
       </Datatable>
+      <div v-else class="w-full h-screen grid place-items-center">
+        <span class="loader"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -154,6 +159,7 @@ const initPublishers = ref([]);
 const { locale } = useI18n();
 const dataVal = ref();
 const initaialdataVal = ref();
+const per_page = ref();
 
 // Sorting state
 const sortField = ref("");
@@ -241,10 +247,11 @@ const fetching = async (page = 1) => {
     }
 
     const data = await response.json();
-    tableData.value = [...data.data.data];
+    tableData.value = [...data.data.products];
     initPublishers.value = [...tableData.value];
     dataVal.value = data.data.meta.total;
     initaialdataVal.value = dataVal.value;
+    per_page.value = data.data.meta.per_page;
 
     load.value = false;
   } catch (error) {
