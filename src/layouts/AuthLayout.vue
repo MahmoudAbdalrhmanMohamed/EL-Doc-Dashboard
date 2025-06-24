@@ -31,8 +31,8 @@
         <router-link to="/" class="mb-0 mb-lg-12">
           <img
             alt="Logo"
-            :src="getAssetPath('logo.svg')"
-            class="h-130px h-lg-150px"
+            :src="getAssetPath('logo.webp')"
+            class="h-50px h-lg-150px"
           />
         </router-link>
         <!--end::Logo-->
@@ -80,7 +80,7 @@
       <img
         alt="Logo"
         :src="getAssetPath('logo.svg')"
-        class="h-130px h-lg-150px"
+        class="h-100px rounded-lg h-lg-150px"
       />
     </router-link>
     <!--end::Aside-->
