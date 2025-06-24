@@ -82,11 +82,11 @@
                   <!--begin::Title-->
                   <div class="mb-0 me-2">
                     <router-link
-                      :to="item.route"
+                      :to="`/forms/contacts/${item.id}`"
                       @click="markAsRead(item.id)"
                       class="fs-6 text-gray-800 text-hover-primary fw-bold"
                     >
-                      {{ item.title }}
+                      {{ item.phone }}
                     </router-link>
                     <div class="text-gray-500 fs-7">
                       {{ item.created_at }}
