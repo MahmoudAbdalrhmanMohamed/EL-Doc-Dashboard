@@ -374,6 +374,7 @@ const deleteNotification = async (id) => {
 };
 
 fetchData();
+// test
 </script>
 <style scoped>
 .notification-item {
